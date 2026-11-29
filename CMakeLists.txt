@@ -271,9 +271,14 @@ int main(void){char b[8];const char *s=\"x\";strcpy(b,s);return b[0];}"
 
 		# The arm64 counterpart: return address signing (PAC) and BTI
 		# landing pads. Darwin keeps the PAC keys off for arm64 (only
-		# arm64e uses them), so it shares the gate above.
+		# arm64e uses them), so it shares the gate above. clang takes the
+		# flag on arm32 and only warns that it is unsupported there, so
+		# probe it with -Werror too.
+		set(_saved_req_flags "${CMAKE_REQUIRED_FLAGS}")
+		set(CMAKE_REQUIRED_FLAGS "-Werror")
 		add_harden_cflag(-mbranch-protection=standard
 			HAVE_CFLAG_BRANCH_PROTECTION)
+		set(CMAKE_REQUIRED_FLAGS "${_saved_req_flags}")
 	endif()
 endif()
 

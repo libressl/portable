@@ -35,6 +35,9 @@ LibreSSL Portable Release Notes:
 	  - Fix connect for nc(1) on macOS autotools build.
 	  - Set errno on MoveFileEx failure in win32 rename shim.
 	  - Do not rely on LINUX variable for aarch64 cpu caps in cmake.
+	  - Add stack clash and arm64 branch protection to CMake hardening
+	    flags.
+	  - Fix CMake build for 32-bit PowerPC
 	* Internal improvements
 	  - Support ASN.1 NULL, PrintableString, IA5String, UTCTime, and
 	    GeneralizedTime in bytestring API.
@@ -60,6 +63,7 @@ LibreSSL Portable Release Notes:
 	    failure.
 	  - Do not treat tls_read() failures as fatal in nc -k, so a malformed
 	    record does not result in an end of persistent listening.
+	  - Add missing error check for mlkem_decap().
 	* Documentation
 	  - Warn against use of the openssl debugging tool in production.
 	* Reliability and security fixes

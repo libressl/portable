@@ -15,6 +15,8 @@ permissions: {}
 jobs:
   release:
     name: "Release"
+    # workflow_dispatch can not filter refs, so only run for release tags.
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: "ubuntu-26.04"
     permissions:
       contents: write # Required to create release.
@@ -118,3 +120,70 @@ jobs:
           gh release upload "$VERSION" \
             --repo "$GITHUB_REPOSITORY" \
             "libressl_${VERSION}_windows_${ARCH}.zip"
+
+  # Upload verified release files from the OpenBSD mirror to the draft release.
+  # A maintainer checks and publishes the draft manually.
+  upload:
+    name: "Upload release files"
+    runs-on: "ubuntu-26.04"
+    needs: ["release", "build-windows"]
+    permissions:
+      contents: write # Required to upload release assets.
+    defaults:
+      run:
+        shell: bash
+    env:
+      VERSION: "${{ github.ref_name }}"
+    steps:
+      - name: "Checkout repository"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: "Install signify"
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y signify-openbsd
+
+      - name: "Download and verify release"
+        run: .github/scripts/fetch-release.sh -w 60 "$VERSION" dist
+
+      - name: "Upload release assets"
+        env:
+          GH_TOKEN: "${{ github.token }}"
+        run: |
+          gh release upload "$VERSION" \
+            --repo "$GITHUB_REPOSITORY" \
+            --clobber \
+            dist/*
+
+      - name: "Check release assets"
+        env:
+          GH_TOKEN: "${{ github.token }}"
+        run: |
+          gh release view "$VERSION" --repo "$GITHUB_REPOSITORY" \
+            --json assets --jq '.assets[] | "\(.name) \(.digest)"' |
+            sort > assets.txt
+
+          awk '{ print $1 }' assets.txt > got.txt
+          {
+            # Keep in sync with the build-windows matrix.
+            for arch in Win32 x64 ARM64; do
+              echo "libressl_${VERSION}_windows_${arch}.zip"
+            done
+            (cd dist && ls)
+          } | sort > want.txt
+          if ! diff -u want.txt got.txt; then
+            echo "::error::Release assets do not match the expected list"
+            exit 1
+          fi
+
+          # Check that the uploaded files match the verified files.
+          (cd dist && sha256sum -- *) |
+            awk '{ print $2 " sha256:" $1 }' | sort > want-digests.txt
+          grep -v '_windows_' assets.txt > got-digests.txt
+          if ! diff -u want-digests.txt got-digests.txt; then
+            echo "::error::Uploaded release assets do not match the verified files"
+            exit 1
+          fi
+          echo "::notice::Release $VERSION is ready. Check the draft and publish it manually."

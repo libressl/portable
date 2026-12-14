@@ -439,6 +439,11 @@ EXTRA_DIST += ctlog.conf
 EXTRA_DIST += letsencrypt-r3.crt
 EXTRA_DIST += libressl.org.crt
 
+# db_test
+TESTS += db_test
+check_PROGRAMS += db_test
+db_test_SOURCES = db_test.c ${TEST_HELPER_SRC}
+
 # destest
 TESTS += destest
 check_PROGRAMS += destest

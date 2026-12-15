@@ -424,6 +424,11 @@ set_source_files_properties(cttest.c PROPERTIES COMPILE_FLAGS
 prepare_emscripten_test_target(cttest)
 add_platform_test(cttest cttest)
 
+# db_test
+add_executable(db_test db_test.c ${TEST_HELPER_SRC})
+target_link_libraries(db_test ${OPENSSL_TEST_LIBS})
+add_platform_test(db_test db_test)
+
 # destest
 add_executable(destest destest.c)
 target_link_libraries(destest ${OPENSSL_TEST_LIBS})

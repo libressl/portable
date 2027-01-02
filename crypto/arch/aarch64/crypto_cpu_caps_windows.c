@@ -34,3 +34,25 @@ crypto_cpu_caps_init(void)
 		crypto_cpu_caps_aarch64 |= CRYPTO_CPU_CAPS_AARCH64_SHA2;
 	}
 }
+
+/*
+ * cl.exe has no __attribute__((constructor)) and opensslfeatures.h defines
+ * __attribute__() away for it, so openssl_init_crypto_constructor() in
+ * crypto_init.c is never registered and crypto_cpu_caps_init() never runs:
+ * the library reports no CPU capabilities. Register the initialiser with the
+ * CRT instead. clang-cl and icx keep the attribute and are left alone,
+ * otherwise it would run twice.
+ *
+ * This has to sit in a file that a static libcrypto already pulls in for
+ * another symbol, since nothing references the pointer below.
+ */
+#if defined(_MSC_VER) && !defined(__clang__)
+
+#pragma section(".CRT$XCU", read)
+
+__declspec(allocate(".CRT$XCU"))
+    void (__cdecl *const crypto_cpu_caps_init_ptr)(void) = crypto_cpu_caps_init;
+
+#pragma comment(linker, "/include:crypto_cpu_caps_init_ptr")
+
+#endif

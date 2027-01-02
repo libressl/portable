@@ -196,6 +196,10 @@ elseif(HOST_I386)
 	set(CRYPTO_SRC ${CRYPTO_SRC} arch/i386/crypto_cpu_caps.c)
 endif()
 
+if(MSVC AND (HOST_AARCH64 OR HOST_X86_64))
+	set(CRYPTO_SRC ${CRYPTO_SRC} compat/crypto_init_msvc.c)
+endif()
+
 set(
 	CRYPTO_SRC
 	${CRYPTO_SRC}

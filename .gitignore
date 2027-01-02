@@ -162,6 +162,7 @@ tests/x509_name_test*
 tests/x509attribute*
 tests/x509name*
 tests/x509req_ext*
+!tests/cpucapstest.c
 !tests/optionstest.c
 !tests/*.test
 tests/client.c

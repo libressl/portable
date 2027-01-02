@@ -162,6 +162,7 @@ tests/x509_name_test*
 tests/x509attribute*
 tests/x509name*
 tests/x509req_ext*
+!tests/cpucapstest.c
 !tests/optionstest.c
 !tests/*.test
 tests/client.c
@@ -257,7 +258,8 @@ include/openssl/*.h
 /crypto/arch/aarch64/crypto_arch.h
 /crypto/arch/aarch64/crypto_cpu_caps.c
 /crypto/arch/alpha/
-/crypto/arch/amd64/
+/crypto/arch/amd64/crypto_arch.h
+/crypto/arch/amd64/crypto_cpu_caps.c
 /crypto/arch/arm/
 /crypto/arch/hppa/
 /crypto/arch/i386/

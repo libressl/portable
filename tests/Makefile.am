@@ -425,6 +425,15 @@ TESTS += constraints
 check_PROGRAMS += constraints
 constraints_SOURCES = constraints.c
 
+# cpucapstest
+# cpucapstest compares the detected capabilities against cpuid, so it only
+# applies where crypto_cpuid() is available.
+if HOST_X86_64
+TESTS += cpucapstest
+check_PROGRAMS += cpucapstest
+cpucapstest_SOURCES = cpucapstest.c
+endif
+
 # crypto_test
 TESTS += crypto_test
 check_PROGRAMS += crypto_test

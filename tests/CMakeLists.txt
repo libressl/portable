@@ -411,6 +411,15 @@ add_executable(constraints constraints.c)
 target_link_libraries(constraints ${OPENSSL_TEST_LIBS})
 add_platform_test(constraints constraints)
 
+# cpucapstest
+# cpucapstest compares the detected capabilities against cpuid, so it only
+# applies where crypto_cpuid() is available.
+if(HOST_X86_64)
+	add_executable(cpucapstest cpucapstest.c)
+	target_link_libraries(cpucapstest ${OPENSSL_TEST_LIBS})
+	add_platform_test(cpucapstest cpucapstest)
+endif()
+
 # crypto_test
 add_executable(crypto_test crypto_test.c)
 target_link_libraries(crypto_test ${OPENSSL_TEST_LIBS})
